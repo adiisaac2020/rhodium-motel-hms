@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rhodium Motel Kasangati — Operations Platform</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/print.css" media="print">
+  <link rel="icon" type="image/svg+xml" href="/images/logo.svg">
+</head>
+<body>
+
+  <!-- ====================================================================== -->
+  <!-- 1. DEDICATED AUTHENTICATION & LOGIN SCREEN                            -->
+  <!-- ====================================================================== -->
+  <div id="auth-view" class="auth-wrapper" style="display: none;">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo-badge">
+          <img src="/images/logo.svg" alt="Rhodium Motel Kasangati Logo" style="width: 72px; height: 72px; display: block; margin: 0 auto; filter: drop-shadow(0 4px 10px rgba(37,99,235,0.35));">
+        </div>
+        <h1 class="auth-title" id="auth-hotel-name">Rhodium Motel Kasangati</h1>
+        <p class="auth-subtitle">Operations & Hospitality Management</p>
+        <div class="auth-location-pill">📍 Gayaza Road, Kasangati, Wakiso / Kampala, Uganda</div>
+      </div>
+
+      <div class="auth-body">
+        <div class="auth-tabs">
+          <div class="auth-tab-hint">Sign in to your authorized staff account:</div>
+        </div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-email">Staff Work Email</label>
+            <div class="input-with-icon">
+              <span class="input-icon">✉️</span>
+              <input type="email" id="login-email" class="form-control" placeholder="name@hotel.com" required autocomplete="username">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="input-with-icon">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="login-password" class="form-control" placeholder="Enter password" required autocomplete="current-password">
+              <button type="button" class="btn-toggle-pwd" id="btn-toggle-pwd" title="Show/Hide Password">👁️</button>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; margin-bottom: 14px;">
+            <a href="#" id="link-forgot-password" style="font-size: 12.5px; color: var(--accent); text-decoration: none; font-weight: 600;">
+              Forgot / Reset Staff Password?
+            </a>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="btn-submit-login">
+            <span id="login-btn-text">Sign In to Operations</span>
+            <span id="login-btn-spinner" class="spinner" style="display: none;"></span>
+          </button>
+        </form>
+
+        <div class="auth-divider">
+          <span>OR SELECT ROLE FOR INSTANT SIGN-IN</span>
+        </div>
+
+        <!-- Quick 1-Click Role Profiles -->
+        <div class="quick-roles-grid">
+          <button type="button" class="quick-role-card" data-role="receptionist">
+            <div class="role-card-icon">🛎️</div>
+            <div class="role-card-info">
+              <div class="role-card-title">Front Desk Officer</div>
+              <div class="role-card-email">receptionist@hotel.com</div>
+              <div class="role-card-desc">Room rack, check-in, walk-ins, folios</div>
+            </div>
+          </button>
+
+          <button type="button" class="quick-role-card" data-role="manager">
+            <div class="role-card-icon">👔</div>
+            <div class="role-card-info">
+              <div class="role-card-title">Operations Manager</div>
+              <div class="role-card-email">manager@hotel.com</div>
+              <div class="role-card-desc">KPIs, occupancy, ADR, RevPAR, approvals</div>
+            </div>
+          </button>
+
+          <button type="button" class="quick-role-card" data-role="accountant">
+            <div class="role-card-icon">💼</div>
+            <div class="role-card-info">
+              <div class="role-card-title">Senior Accountant</div>
+              <div class="role-card-email">accountant@hotel.com</div>
+              <div class="role-card-desc">Folio ledger, expenses, shift balance</div>
+            </div>
+          </button>
+
+          <button type="button" class="quick-role-card" data-role="admin">
+            <div class="role-card-icon">👑</div>
+            <div class="role-card-info">
+              <div class="role-card-title">System Administrator</div>
+              <div class="role-card-email">admin@hotel.com</div>
+              <div class="role-card-desc">User accounts, pricing, settings, audit</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-footer">
+        <span>🔒 Secure 256-Bit Role-Based Access Control (RBAC)</span>
+        <span>•</span>
+        <span>Platform v1.0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- 2. MAIN APPLICATION WORKSPACE                                         -->
+  <!-- ====================================================================== -->
+  <div id="app" style="display: none;">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="hotel-logo-icon">
+          <img src="/images/logo.svg" alt="RM Logo" style="width: 38px; height: 38px; display: block; border-radius: 8px;">
+        </div>
+        <div class="hotel-title">
+          <h2 id="brand-hotel-name">Rhodium Motel</h2>
+          <p>Kasangati Operations</p>
+        </div>
+        <button class="sidebar-close-mobile" id="btn-sidebar-close" title="Close Menu">✕</button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <!-- Rendered dynamically by state and user permissions -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-badge">
+          <div class="user-avatar" id="user-avatar-initials">AD</div>
+          <div class="user-info">
+            <div class="user-name" id="user-display-name">Administrator</div>
+            <span class="user-role-tag" id="user-display-role">ADMIN</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-logout" title="Sign Out of Session" style="padding: 6px 10px; margin-left: auto;">
+            🚪 Exit
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Navigation & Status Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn btn-secondary btn-sm btn-menu-toggle" id="btn-menu-toggle" title="Toggle Navigation Menu">
+            ☰
+          </button>
+          <div>
+            <h1 class="page-title" id="page-title">Dashboard</h1>
+            <div class="live-clock-badge" id="live-clock">--:--:-- • Kampala, Uganda</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Quick Role Switch Dropdown Pill -->
+          <div class="role-switch-dropdown">
+            <button class="btn btn-secondary btn-sm" id="btn-role-dropdown-toggle">
+              <span id="current-role-pill-icon">👑</span>
+              <span id="current-role-pill-name">Administrator</span>
+              <span style="font-size: 10px; margin-left: 4px;">▼</span>
+            </button>
+            <div class="role-dropdown-menu" id="role-dropdown-menu">
+              <div class="role-dropdown-header">Quick Switch Staff Profile:</div>
+              <button class="role-dropdown-item" data-role="receptionist">
+                <span>🛎️</span>
+                <div>
+                  <strong>Front Desk Officer</strong>
+                  <div style="font-size: 11px; color: var(--text-muted);">receptionist@hotel.com</div>
+                </div>
+              </button>
+              <button class="role-dropdown-item" data-role="manager">
+                <span>👔</span>
+                <div>
+                  <strong>Operations Manager</strong>
+                  <div style="font-size: 11px; color: var(--text-muted);">manager@hotel.com</div>
+                </div>
+              </button>
+              <button class="role-dropdown-item" data-role="accountant">
+                <span>💼</span>
+                <div>
+                  <strong>Senior Accountant</strong>
+                  <div style="font-size: 11px; color: var(--text-muted);">accountant@hotel.com</div>
+                </div>
+              </button>
+              <button class="role-dropdown-item" data-role="admin">
+                <span>👑</span>
+                <div>
+                  <strong>System Administrator</strong>
+                  <div style="font-size: 11px; color: var(--text-muted);">admin@hotel.com</div>
+                </div>
+              </button>
+              <div class="role-dropdown-divider"></div>
+              <button class="role-dropdown-item" id="btn-dropdown-change-password">
+                <span>🔑</span>
+                <div><strong>Change My Password</strong></div>
+              </button>
+              <button class="role-dropdown-item" id="btn-dropdown-signout" style="color: var(--danger);">
+                <span>🚪</span>
+                <div><strong>Sign Out to Login Screen</strong></div>
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn-secondary btn-sm" id="btn-quick-new-res">
+            <span>+ Reservation</span>
+          </button>
+
+          <button class="btn btn-primary" id="btn-quick-walkin">
+            <span>+ Walk-In Check-In</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Viewport -->
+      <main class="content-area" id="main-content">
+        <!-- Injected dynamically by router -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Host -->
+  <div id="modal-container"></div>
+
+  <!-- Toast Notification Host -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Client-side Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/state.js"></script>
+  <script src="/js/components/navbar.js"></script>
+  <script src="/js/components/dashboard.js"></script>
+  <script src="/js/components/roomRack.js"></script>
+  <script src="/js/components/reservations.js"></script>
+  <script src="/js/components/guests.js"></script>
+  <script src="/js/components/folios.js"></script>
+  <script src="/js/components/roomsView.js"></script>
+  <script src="/js/components/housekeeping.js"></script>
+  <script src="/js/components/accounting.js"></script>
+  <script src="/js/components/reports.js"></script>
+  <script src="/js/components/auditLogs.js"></script>
+  <script src="/js/components/settings.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

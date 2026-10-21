@@ -1,0 +1,162 @@
+/**
+ * High-Fidelity Print Stylesheet for Rhodium Motel Kasangati
+ * Optimizes Cashier Receipts and Official Invoices for printing
+ */
+
+@media print {
+  /* Hide the underlying app interface, sidebar, navigation, modals chrome */
+  #app,
+  #auth-view,
+  .sidebar,
+  .topbar,
+  .btn,
+  button,
+  .modal-close,
+  .modal-header,
+  .modal-footer,
+  .role-switch-dropdown,
+  .toast-container,
+  .checkout-alert-banner,
+  .view-actions {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Reset document for clean paper output */
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    font-size: 11pt !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Modal Container Resets to show only paper content */
+  #modal-container {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .modal-backdrop {
+    position: static !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .modal-content {
+    position: static !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .modal-body {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* 1. OFFICIAL INVOICE PAPER PRINT STYLING                                    */
+  /* -------------------------------------------------------------------------- */
+  .invoice-paper {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 25px 30px !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    max-width: 800px !important;
+    border: 1px solid #cbd5e1 !important;
+    box-sizing: border-box !important;
+    page-break-inside: avoid;
+  }
+
+  .invoice-paper h2,
+  .invoice-paper h3,
+  .invoice-paper h4 {
+    color: #000000 !important;
+  }
+
+  .invoice-paper table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-top: 15px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .invoice-paper th {
+    background-color: #f1f5f9 !important;
+    color: #000000 !important;
+    border-bottom: 2px solid #334155 !important;
+    padding: 8px 10px !important;
+    text-align: left;
+    font-size: 10.5pt !important;
+  }
+
+  .invoice-paper td {
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 8px 10px !important;
+    font-size: 10pt !important;
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* 2. OFFICIAL CASHIER RECEIPT PRINT STYLING (Compact & 80mm Compatible)      */
+  /* -------------------------------------------------------------------------- */
+  .receipt-paper {
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: 85mm !important;
+    max-width: 85mm !important;
+    margin: 0 auto !important;
+    padding: 16px 18px !important;
+    border: 1px dashed #64748b !important;
+    border-radius: 4px !important;
+    box-sizing: border-box !important;
+    page-break-inside: avoid;
+    font-size: 10pt !important;
+  }
+
+  .receipt-paper h3 {
+    font-size: 13pt !important;
+    color: #000000 !important;
+    margin-bottom: 4px !important;
+  }
+
+  .receipt-paper h4 {
+    font-size: 10pt !important;
+    color: #334155 !important;
+    margin-top: 6px !important;
+  }
+
+  .receipt-paper div {
+    color: #000000 !important;
+  }
+
+  /* Hide print buttons and notification buttons inside paper when printing */
+  .receipt-paper button,
+  .invoice-paper button,
+  #btn-modal-send-receipt-sms,
+  #btn-modal-send-receipt-email {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}

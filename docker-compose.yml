@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  hotel-system:
+    build: .
+    container_name: grand-peak-hms
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - JWT_SECRET=hotel_management_jwt_super_secret_key_change_in_production_2026
+      - JWT_EXPIRES_IN=24h
+      - HOTEL_NAME=Grand Peak Hotel & Suites
+      - HOTEL_CURRENCY=UGX
+      - HOTEL_TAX_RATE=18.0
+    volumes:
+      - ./data:/app/data

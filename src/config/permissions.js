@@ -1,0 +1,162 @@
+/**
+ * Role-Based Access Control (RBAC) Permissions Matrix
+ * Granular permissions mapped to Administrator, Manager, Accountant, Receptionist
+ */
+
+const PERMISSIONS = {
+  // Rooms
+  ROOMS_VIEW: 'rooms:view',
+  ROOMS_CREATE: 'rooms:create',
+  ROOMS_EDIT: 'rooms:edit',
+  ROOMS_DELETE: 'rooms:delete',
+  ROOMS_RATE_CHANGE: 'rooms:rate_change',
+  ROOMS_STATUS_CHANGE: 'rooms:status_change',
+
+  // Guests
+  GUESTS_VIEW: 'guests:view',
+  GUESTS_CREATE: 'guests:create',
+  GUESTS_EDIT: 'guests:edit',
+  GUESTS_DELETE: 'guests:delete',
+
+  // Reservations
+  RESERVATIONS_VIEW: 'reservations:view',
+  RESERVATIONS_CREATE: 'reservations:create',
+  RESERVATIONS_EDIT: 'reservations:edit',
+  RESERVATIONS_CANCEL: 'reservations:cancel',
+  RESERVATIONS_APPROVE: 'reservations:approve',
+
+  // Front Office (Check-in, Check-out, Walk-in)
+  FRONTOFFICE_WALKIN: 'frontoffice:walkin',
+  FRONTOFFICE_CHECKIN: 'frontoffice:checkin',
+  FRONTOFFICE_CHECKOUT: 'frontoffice:checkout',
+  FRONTOFFICE_ASSIGN_ROOM: 'frontoffice:assign_room',
+
+  // Folios & Billing
+  FOLIOS_VIEW: 'folios:view',
+  FOLIOS_ADD_CHARGE: 'folios:add_charge',
+  FOLIOS_ADD_PAYMENT: 'folios:add_payment',
+  FOLIOS_DISCOUNT: 'folios:discount',
+  FOLIOS_REFUND: 'folios:refund',
+
+  // Invoices & Receipts
+  INVOICES_VIEW: 'invoices:view',
+  INVOICES_CREATE: 'invoices:create',
+  INVOICES_PRINT: 'invoices:print',
+
+  // Accounting & Expenses
+  ACCOUNTING_VIEW: 'accounting:view',
+  ACCOUNTING_EXPENSES: 'accounting:expenses',
+  ACCOUNTING_RECONCILIATION: 'accounting:reconciliation',
+  ACCOUNTING_REPORTS: 'accounting:reports',
+
+  // Reports
+  REPORTS_VIEW: 'reports:view',
+  REPORTS_EXPORT: 'reports:export',
+
+  // Audit Logs
+  AUDIT_VIEW: 'audit:view',
+
+  // User Management
+  USERS_MANAGE: 'users:manage',
+
+  // System Settings
+  SETTINGS_MANAGE: 'settings:manage'
+};
+
+const ROLE_PERMISSIONS = {
+  admin: Object.values(PERMISSIONS), // Admin has all permissions
+
+  manager: [
+    PERMISSIONS.ROOMS_VIEW,
+    PERMISSIONS.ROOMS_CREATE,
+    PERMISSIONS.ROOMS_EDIT,
+    PERMISSIONS.ROOMS_STATUS_CHANGE,
+    PERMISSIONS.ROOMS_RATE_CHANGE,
+    PERMISSIONS.GUESTS_VIEW,
+    PERMISSIONS.GUESTS_CREATE,
+    PERMISSIONS.GUESTS_EDIT,
+    PERMISSIONS.RESERVATIONS_VIEW,
+    PERMISSIONS.RESERVATIONS_CREATE,
+    PERMISSIONS.RESERVATIONS_EDIT,
+    PERMISSIONS.RESERVATIONS_CANCEL,
+    PERMISSIONS.RESERVATIONS_APPROVE,
+    PERMISSIONS.FRONTOFFICE_WALKIN,
+    PERMISSIONS.FRONTOFFICE_CHECKIN,
+    PERMISSIONS.FRONTOFFICE_CHECKOUT,
+    PERMISSIONS.FRONTOFFICE_ASSIGN_ROOM,
+    PERMISSIONS.FOLIOS_VIEW,
+    PERMISSIONS.FOLIOS_ADD_CHARGE,
+    PERMISSIONS.FOLIOS_ADD_PAYMENT,
+    PERMISSIONS.FOLIOS_DISCOUNT,
+    PERMISSIONS.FOLIOS_REFUND,
+    PERMISSIONS.INVOICES_VIEW,
+    PERMISSIONS.INVOICES_CREATE,
+    PERMISSIONS.INVOICES_PRINT,
+    PERMISSIONS.ACCOUNTING_VIEW,
+    PERMISSIONS.ACCOUNTING_EXPENSES,
+    PERMISSIONS.ACCOUNTING_RECONCILIATION,
+    PERMISSIONS.ACCOUNTING_REPORTS,
+    PERMISSIONS.REPORTS_VIEW,
+    PERMISSIONS.REPORTS_EXPORT,
+    PERMISSIONS.AUDIT_VIEW
+    // Note: Manager does NOT have USERS_MANAGE or SETTINGS_MANAGE
+  ],
+
+  accountant: [
+    PERMISSIONS.ROOMS_VIEW,
+    PERMISSIONS.GUESTS_VIEW,
+    PERMISSIONS.RESERVATIONS_VIEW,
+    PERMISSIONS.FOLIOS_VIEW,
+    PERMISSIONS.FOLIOS_ADD_CHARGE,
+    PERMISSIONS.FOLIOS_ADD_PAYMENT,
+    PERMISSIONS.FOLIOS_DISCOUNT,
+    PERMISSIONS.FOLIOS_REFUND,
+    PERMISSIONS.INVOICES_VIEW,
+    PERMISSIONS.INVOICES_CREATE,
+    PERMISSIONS.INVOICES_PRINT,
+    PERMISSIONS.ACCOUNTING_VIEW,
+    PERMISSIONS.ACCOUNTING_EXPENSES,
+    PERMISSIONS.ACCOUNTING_RECONCILIATION,
+    PERMISSIONS.ACCOUNTING_REPORTS,
+    PERMISSIONS.REPORTS_VIEW,
+    PERMISSIONS.REPORTS_EXPORT,
+    PERMISSIONS.AUDIT_VIEW
+  ],
+
+  receptionist: [
+    PERMISSIONS.ROOMS_VIEW,
+    PERMISSIONS.ROOMS_STATUS_CHANGE, // Housekeeping / clean flag
+    PERMISSIONS.GUESTS_VIEW,
+    PERMISSIONS.GUESTS_CREATE,
+    PERMISSIONS.GUESTS_EDIT,
+    PERMISSIONS.RESERVATIONS_VIEW,
+    PERMISSIONS.RESERVATIONS_CREATE,
+    PERMISSIONS.RESERVATIONS_EDIT,
+    PERMISSIONS.RESERVATIONS_CANCEL,
+    PERMISSIONS.FRONTOFFICE_WALKIN,
+    PERMISSIONS.FRONTOFFICE_CHECKIN,
+    PERMISSIONS.FRONTOFFICE_CHECKOUT,
+    PERMISSIONS.FRONTOFFICE_ASSIGN_ROOM,
+    PERMISSIONS.FOLIOS_VIEW,
+    PERMISSIONS.FOLIOS_ADD_CHARGE,
+    PERMISSIONS.FOLIOS_ADD_PAYMENT,
+    PERMISSIONS.INVOICES_VIEW,
+    PERMISSIONS.INVOICES_CREATE,
+    PERMISSIONS.INVOICES_PRINT,
+    PERMISSIONS.REPORTS_VIEW
+    // Note: Receptionist cannot refund, discount without authorization, enter accounting expenses, or edit rooms
+  ]
+};
+
+function hasPermission(role, permission) {
+  if (!role) return false;
+  if (role === 'admin') return true;
+  const permissions = ROLE_PERMISSIONS[role] || [];
+  return permissions.includes(permission);
+}
+
+module.exports = {
+  PERMISSIONS,
+  ROLE_PERMISSIONS,
+  hasPermission
+};

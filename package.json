@@ -1,0 +1,31 @@
+{
+  "name": "hotel-management-system",
+  "version": "1.0.0",
+  "description": "Professional, production-oriented Hotel Management System (HMS) for real-world hotel operations",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js",
+    "seed": "node -e \"require('./src/database/seeder').seed(true)\"",
+    "test": "node src/tests/test-runner.js"
+  },
+  "keywords": [
+    "hotel-management-system",
+    "hms",
+    "hospitality",
+    "hotel-operations",
+    "front-desk",
+    "reservations",
+    "folio-billing",
+    "rbac"
+  ],
+  "author": "Antigravity Engineering",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

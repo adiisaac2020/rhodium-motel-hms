@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a192f"/>
+      <stop offset="50%" stop-color="#0f2744"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#93c5fd"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Outer Hexagonal / Shield Frame -->
+  <rect x="6" y="6" width="108" height="108" rx="26" fill="url(#bgGrad)" stroke="#2563eb" stroke-width="2.5" />
+  <rect x="11" y="11" width="98" height="98" rx="21" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" stroke-dasharray="6,3" opacity="0.8" />
+
+  <!-- Corner Art Flourishes -->
+  <circle cx="20" cy="20" r="2.5" fill="#38bdf8" />
+  <circle cx="100" cy="20" r="2.5" fill="#38bdf8" />
+  <circle cx="20" cy="100" r="2.5" fill="#38bdf8" />
+  <circle cx="100" cy="100" r="2.5" fill="#38bdf8" />
+
+  <!-- Top Crown / 3 Diamond Stars -->
+  <polygon points="60,22 62.5,27 60,32 57.5,27" fill="url(#accentGrad)" />
+  <polygon points="46,25 48,29 46,33 44,29" fill="url(#accentGrad)" />
+  <polygon points="74,25 76,29 74,33 72,29" fill="url(#accentGrad)" />
+
+  <!-- Monogram "R" and "M" Art Design -->
+  <g id="monogram" filter="url(#glow)">
+    <!-- Letter R (Left Artistic Stem and Loop) -->
+    <path d="M 33 42 L 46 42 C 55 42 61 46 61 54 C 61 61 56 64.5 49 65.5 L 63 84 L 52.5 84 L 41 68 L 41 84 L 33 84 Z M 41 50 L 41 61 L 46.5 61 C 51 61 53.5 59 53.5 55.5 C 53.5 52 51 50 46.5 50 Z" 
+          fill="url(#goldGrad)" />
+    
+    <!-- Letter M (Interlocking Elegance) -->
+    <path d="M 58 42 L 67 42 L 77.5 64 L 88 42 L 97 42 L 97 84 L 89.5 84 L 89.5 57 L 81 75 L 74 75 L 65.5 57 L 65.5 84 L 58 84 Z" 
+          fill="#ffffff" opacity="0.95" />
+  </g>
+
+  <!-- Bottom Crest Ribbon & Text -->
+  <path d="M 35 93 Q 60 97 85 93" stroke="url(#accentGrad)" stroke-width="1.8" fill="none" stroke-linecap="round" />
+  <text x="60" y="106" font-family="'Segoe UI', Roboto, sans-serif" font-size="8" font-weight="800" fill="#93c5fd" text-anchor="middle" letter-spacing="2.5">KASANGATI</text>
+</svg>
