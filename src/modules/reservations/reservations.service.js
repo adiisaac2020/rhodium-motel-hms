@@ -21,13 +21,16 @@ class ReservationsService {
 
     // Populate guest and room info
     reservations = reservations.map(res => {
-      const guest = db.findById('guests', res.guest_id);
-      const room = db.findById('rooms', res.room_id);
+      let guest = res.guest_id ? db.findById('guests', res.guest_id) : null;
+      if (!guest && res.guest_id) {
+        guest = db.findOne('guests', g => g.id === res.guest_id);
+      }
+      const room = res.room_id ? db.findById('rooms', res.room_id) : null;
       return {
         ...res,
-        guest_name: guest ? guest.full_name : 'Unknown Guest',
-        guest_phone: guest ? guest.phone : '',
-        room_number: room ? room.room_number : 'Unknown Room'
+        guest_name: guest ? guest.full_name : (res.guest_name || 'Registered Guest'),
+        guest_phone: guest ? guest.phone : (res.guest_phone || ''),
+        room_number: room ? room.room_number : 'N/A'
       };
     });
 
@@ -152,7 +155,7 @@ class ReservationsService {
 
       const reservation = db.insert('reservations', {
         reservation_code: reservationCode,
-        guest_id,
+        guest_id: guest.id,
         room_id,
         occupancy_count: occupants,
         check_in_date,

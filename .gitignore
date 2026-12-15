@@ -4,6 +4,9 @@ node_modules/
 # Environment files
 .env
 
+# Runtime database
+data/
+
 # Logs
 logs
 *.log

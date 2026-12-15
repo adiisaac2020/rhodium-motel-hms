@@ -4,6 +4,11 @@
  */
 
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 15mm;
+  }
+
   /* Hide the underlying app interface, sidebar, navigation, modals chrome */
   #app,
   #auth-view,
@@ -17,7 +22,11 @@
   .role-switch-dropdown,
   .toast-container,
   .checkout-alert-banner,
-  .view-actions {
+  .view-actions,
+  #btn-modal-send-receipt-sms,
+  #btn-modal-send-receipt-email,
+  #btn-modal-send-invoice-sms,
+  #btn-modal-send-invoice-email {
     display: none !important;
     visibility: hidden !important;
   }
@@ -155,7 +164,9 @@
   .receipt-paper button,
   .invoice-paper button,
   #btn-modal-send-receipt-sms,
-  #btn-modal-send-receipt-email {
+  #btn-modal-send-receipt-email,
+  #btn-modal-send-invoice-sms,
+  #btn-modal-send-invoice-email {
     display: none !important;
     visibility: hidden !important;
   }

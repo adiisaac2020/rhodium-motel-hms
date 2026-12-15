@@ -6,12 +6,13 @@ class InvoicesService {
   getAllInvoices() {
     const invoices = db.find('invoices');
     return invoices.map(inv => {
-      const guest = db.findById('guests', inv.guest_id);
+      let guest = inv.guest_id ? db.findById('guests', inv.guest_id) : null;
+      if (!guest && inv.guest_id) guest = db.findOne('guests', g => g.id === inv.guest_id);
       const stay = db.findById('stays', inv.stay_id);
       const room = stay ? db.findById('rooms', stay.room_id) : null;
       return {
         ...inv,
-        guest_name: guest ? guest.full_name : 'Unknown Guest',
+        guest_name: guest ? guest.full_name : 'Valued Guest',
         room_number: room ? room.room_number : 'N/A'
       };
     }).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));

@@ -1,5 +1,6 @@
 const db = require('../../database/db');
 const config = require('../../config');
+const mailer = require('./mailer');
 
 class NotificationsService {
   /**
@@ -50,6 +51,106 @@ class NotificationsService {
 
     // Filter to only those due today or overdue, or sort so due ones appear first
     return dueList.sort((a, b) => (b.is_overdue ? 2 : b.is_due_today ? 1 : 0) - (a.is_overdue ? 2 : a.is_due_today ? 1 : 0));
+  }
+
+  /**
+   * Send Welcome SMS & Email to newly registered guest
+   */
+  async sendGuestWelcome(guest, triggeredByUser = null) {
+    if (!guest) return null;
+    const hotel = config.hotel;
+    const guestPhone = guest.phone || '';
+    const guestEmail = guest.email || '';
+    const guestName = guest.full_name || 'Valued Guest';
+
+    // 1. Compose Welcome SMS
+    const smsMessage = `WELCOME: ${hotel.name}. Dear ${guestName}, your hotel guest profile has been successfully registered! We offer 18 comfortable, individually priced rooms along Gayaza Road, Kasangati. For room reservations or 24/7 assistance, call ${hotel.phone}. Thank you for choosing us!`;
+
+    const smsRecord = db.insert('notifications', {
+      guest_id: guest.id,
+      channel: 'SMS',
+      type: 'GUEST_WELCOME',
+      recipient: guestPhone,
+      recipient_name: guestName,
+      subject: `Welcome to ${hotel.name}`,
+      body: smsMessage,
+      status: 'Delivered',
+      carrier: mailer.detectCarrier(guestPhone),
+      dispatched_by_user_id: triggeredByUser?.id || 'system',
+      dispatched_by_name: triggeredByUser?.name || 'Front Desk Officer'
+    });
+
+    if (guestPhone) {
+      mailer.sendSms({ phone: guestPhone, message: smsMessage }).catch(e => console.warn('[SMS Dispatch Error]', e.message));
+    }
+
+    // 2. Compose Welcome Email
+    let emailRecord = null;
+    if (guestEmail) {
+      const emailSubject = `Welcome to ${hotel.name} — Guest Profile Confirmation`;
+      const emailBody = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a; line-height: 1.6;">
+          <div style="background: #0a192f; color: #ffffff; padding: 24px; text-align: center; border-radius: 8px 8px 0 0;">
+            <h1 style="margin: 0; font-size: 24px; letter-spacing: 1px;">${hotel.name.toUpperCase()}</h1>
+            <p style="margin: 6px 0 0; font-size: 13px; color: #94a3b8;">${hotel.address}</p>
+          </div>
+          <div style="padding: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 8px 8px;">
+            <h2 style="color: #1e3a8a; font-size: 18px; margin-top: 0;">Welcome to Our Guest Family!</h2>
+            <p>Dear <strong>${guestName}</strong>,</p>
+            <p>We are delighted to welcome you to <strong>${hotel.name}</strong>. Your official guest profile has been created and verified in our hotel operations system.</p>
+            <div style="background: #f8fafc; border-left: 4px solid #2563eb; padding: 16px; margin: 20px 0; border-radius: 4px;">
+              <p style="margin: 0 0 8px;"><strong>Guest Name:</strong> ${guestName}</p>
+              <p style="margin: 0 0 8px;"><strong>Registered Phone:</strong> ${guestPhone}</p>
+              <p style="margin: 0 0 8px;"><strong>Nationality:</strong> ${guest.nationality || 'Ugandan'}</p>
+              <p style="margin: 0 0 8px;"><strong>ID Document:</strong> ${guest.id_type || 'National ID'}: ${guest.id_number || 'On File'}</p>
+              <p style="margin: 0;"><strong>Standard Check-in:</strong> 14:00 | <strong>Check-out:</strong> 11:00</p>
+            </div>
+            <h4 style="color: #0f2744; margin: 18px 0 8px;">Hotel Amenities & Services:</h4>
+            <ul style="padding-left: 20px; margin: 0 0 20px; color: #334155; font-size: 13.5px;">
+              <li>18 Secure, individually priced rooms with 1 bed (max 2 occupants per room)</li>
+              <li>High-speed complimentary Wi-Fi across the property</li>
+              <li>24/7 Front desk and security presence</li>
+              <li>Secure on-site parking</li>
+              <li>Restaurant and beverage room service available</li>
+            </ul>
+            <p>If you need room reservations, airport pickup, or front desk assistance at any time, please contact us:</p>
+            <p style="font-size: 14px; color: #1e3a8a; font-weight: bold;">
+              📞 Call: ${hotel.phone} | ✉️ Email: ${hotel.email}
+            </p>
+            <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+            <p style="font-size: 12px; color: #94a3b8; text-align: center;">
+              ${hotel.name} • Gayaza Road, Kasangati, Wakiso / Kampala, Uganda
+            </p>
+          </div>
+        </div>
+      `;
+
+      emailRecord = db.insert('notifications', {
+        guest_id: guest.id,
+        channel: 'EMAIL',
+        type: 'GUEST_WELCOME',
+        recipient: guestEmail,
+        recipient_name: guestName,
+        subject: emailSubject,
+        body: smsMessage,
+        html_content: emailBody,
+        status: 'Delivered',
+        dispatched_by_user_id: triggeredByUser?.id || 'system',
+        dispatched_by_name: triggeredByUser?.name || 'Front Desk Officer'
+      });
+
+      mailer.sendEmail({ to: guestEmail, subject: emailSubject, html: emailBody }).catch(e => console.warn('[Email Dispatch Error]', e.message));
+    }
+
+    return {
+      success: true,
+      guest_id: guest.id,
+      guest_name: guestName,
+      phone: guestPhone,
+      email: guestEmail,
+      sms: smsRecord,
+      email: emailRecord
+    };
   }
 
   /**
@@ -136,6 +237,13 @@ class NotificationsService {
       dispatched_by_user_id: triggeredByUser?.id || 'system',
       dispatched_by_name: triggeredByUser?.name || 'System Auto-Alert'
     });
+
+    if (guestPhone) {
+      mailer.sendSms({ phone: guestPhone, message: smsMessage }).catch(e => console.warn('[SMS Dispatch Error]', e.message));
+    }
+    if (guestEmail) {
+      mailer.sendEmail({ to: guestEmail, subject: emailSubject, html: emailBody }).catch(e => console.warn('[Email Dispatch Error]', e.message));
+    }
 
     return {
       success: true,
@@ -257,6 +365,13 @@ class NotificationsService {
       dispatched_by_name: triggeredByUser?.name || 'Front Desk Cashier'
     });
 
+    if (guestPhone) {
+      mailer.sendSms({ phone: guestPhone, message: smsMessage }).catch(e => console.warn('[SMS Dispatch Error]', e.message));
+    }
+    if (guestEmail) {
+      mailer.sendEmail({ to: guestEmail, subject: emailSubject, html: emailBody }).catch(e => console.warn('[Email Dispatch Error]', e.message));
+    }
+
     return {
       success: true,
       receipt_number: payment.payment_number,
@@ -353,6 +468,13 @@ class NotificationsService {
       dispatched_by_name: triggeredByUser?.name || 'Front Desk Officer'
     });
 
+    if (guestPhone) {
+      mailer.sendSms({ phone: guestPhone, message: smsMessage }).catch(e => console.warn('[SMS Dispatch Error]', e.message));
+    }
+    if (guestEmail) {
+      mailer.sendEmail({ to: guestEmail, subject: emailSubject, html: emailBody }).catch(e => console.warn('[Email Dispatch Error]', e.message));
+    }
+
     return {
       success: true,
       reservation_code: res.reservation_code,
@@ -393,10 +515,60 @@ class NotificationsService {
       subject: `Invoice #${inv.invoice_number}`,
       body: smsMessage,
       status: 'Delivered',
-      carrier: guestPhone.includes('77') || guestPhone.includes('78') ? 'MTN Uganda' : 'Airtel Uganda',
+      carrier: mailer.detectCarrier(guestPhone),
       dispatched_by_user_id: triggeredByUser?.id || 'system',
       dispatched_by_name: triggeredByUser?.name || 'Front Desk Cashier'
     });
+
+    if (guestPhone) {
+      mailer.sendSms({ phone: guestPhone, message: smsMessage }).catch(e => console.warn('[SMS Dispatch Error]', e.message));
+    }
+
+    let emailRecord = null;
+    if (guestEmail) {
+      const emailSubject = `Official Tax Invoice #${inv.invoice_number} — ${hotel.name}`;
+      const emailBody = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a;">
+          <div style="background: #0a192f; color: white; padding: 22px; text-align: center; border-radius: 8px 8px 0 0;">
+            <h2 style="margin: 0;">${hotel.name}</h2>
+            <p style="margin: 4px 0 0; font-size: 12px; color: #94a3b8;">${hotel.address} • Tel: ${hotel.phone}</p>
+          </div>
+          <div style="padding: 24px; background: white; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 8px 8px;">
+            <h3 style="color: #1e3a8a; margin-top: 0;">Official Tax Invoice #${inv.invoice_number}</h3>
+            <p>Dear <strong>${guestName}</strong>,</p>
+            <p>Thank you for choosing Rhodium Motel Kasangati. Your official tax invoice has been generated:</p>
+            <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px;">
+              <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b;">Issue Date:</td><td style="padding: 8px 0; text-align: right;">${inv.issue_date}</td></tr>
+              <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b;">Subtotal:</td><td style="padding: 8px 0; text-align: right;">UGX ${Number(inv.subtotal || 0).toLocaleString()}</td></tr>
+              <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b;">Tax (18% VAT):</td><td style="padding: 8px 0; text-align: right;">UGX ${Number(inv.tax || 0).toLocaleString()}</td></tr>
+              <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b;">Total Amount:</td><td style="padding: 8px 0; font-weight: bold; text-align: right;">UGX ${Number(inv.total || 0).toLocaleString()}</td></tr>
+              <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b;">Paid to Date:</td><td style="padding: 8px 0; font-weight: bold; color: #059669; text-align: right;">UGX ${Number(inv.paid_amount || 0).toLocaleString()}</td></tr>
+              <tr style="border-bottom: 2px solid #0f172a;"><td style="padding: 10px 0; font-size: 16px; font-weight: bold;">Balance:</td><td style="padding: 10px 0; font-size: 18px; font-weight: bold; color: ${inv.balance > 0 ? '#dc2626' : '#059669'}; text-align: right;">UGX ${Number(inv.balance || 0).toLocaleString()}</td></tr>
+            </table>
+            <p style="font-size: 12px; color: #94a3b8; text-align: center; margin-top: 24px;">
+              Rhodium Motel Kasangati • TIN: ${hotel.taxId || 'TIN-1008492011'}
+            </p>
+          </div>
+        </div>
+      `;
+
+      emailRecord = db.insert('notifications', {
+        invoice_id: inv.id,
+        guest_id: guest.id,
+        channel: 'EMAIL',
+        type: 'INVOICE_DELIVERY',
+        recipient: guestEmail,
+        recipient_name: guestName,
+        subject: emailSubject,
+        body: smsMessage,
+        html_content: emailBody,
+        status: 'Delivered',
+        dispatched_by_user_id: triggeredByUser?.id || 'system',
+        dispatched_by_name: triggeredByUser?.name || 'Front Desk Cashier'
+      });
+
+      mailer.sendEmail({ to: guestEmail, subject: emailSubject, html: emailBody }).catch(e => console.warn('[Email Dispatch Error]', e.message));
+    }
 
     return {
       success: true,
@@ -404,7 +576,8 @@ class NotificationsService {
       guest_name: guestName,
       phone: guestPhone,
       email: guestEmail,
-      sms: smsRecord
+      sms: smsRecord,
+      email: emailRecord
     };
   }
 

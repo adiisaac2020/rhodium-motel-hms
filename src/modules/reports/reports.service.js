@@ -15,11 +15,12 @@ class ReportsService {
     const arrivals = db.find('reservations', r => {
       return r.check_in_date === targetDate && (r.status === 'Confirmed' || r.status === 'Checked In');
     }).map(r => {
-      const guest = db.findById('guests', r.guest_id);
-      const room = db.findById('rooms', r.room_id);
+      let guest = r.guest_id ? db.findById('guests', r.guest_id) : null;
+      if (!guest && r.guest_id) guest = db.findOne('guests', g => g.id === r.guest_id);
+      const room = r.room_id ? db.findById('rooms', r.room_id) : null;
       return {
         reservation_code: r.reservation_code,
-        guest_name: guest ? guest.full_name : 'Unknown',
+        guest_name: guest ? guest.full_name : 'Registered Guest',
         guest_phone: guest ? guest.phone : '',
         room_number: room ? room.room_number : '',
         nights: r.nights,
@@ -33,12 +34,13 @@ class ReportsService {
       const outDate = s.expected_check_out_time.split('T')[0];
       return outDate === targetDate;
     }).map(s => {
-      const guest = db.findById('guests', s.guest_id);
-      const room = db.findById('rooms', s.room_id);
+      let guest = s.guest_id ? db.findById('guests', s.guest_id) : null;
+      if (!guest && s.guest_id) guest = db.findOne('guests', g => g.id === s.guest_id);
+      const room = s.room_id ? db.findById('rooms', s.room_id) : null;
       const folio = db.findOne('folios', f => f.stay_id === s.id);
       return {
         stay_code: s.stay_code,
-        guest_name: guest ? guest.full_name : 'Unknown',
+        guest_name: guest ? guest.full_name : 'In-House Guest',
         room_number: room ? room.room_number : '',
         status: s.status,
         folio_balance: folio ? folio.balance : 0
@@ -47,14 +49,15 @@ class ReportsService {
 
     // Current In-House Guests
     const activeStays = db.find('stays', s => s.status === 'Active').map(s => {
-      const guest = db.findById('guests', s.guest_id);
-      const room = db.findById('rooms', s.room_id);
+      let guest = s.guest_id ? db.findById('guests', s.guest_id) : null;
+      if (!guest && s.guest_id) guest = db.findOne('guests', g => g.id === s.guest_id);
+      const room = s.room_id ? db.findById('rooms', s.room_id) : null;
       const folio = db.findOne('folios', f => f.stay_id === s.id);
       return {
         stay_id: s.id,
         stay_code: s.stay_code,
         room_number: room ? room.room_number : '',
-        guest_name: guest ? guest.full_name : 'Unknown',
+        guest_name: guest ? guest.full_name : 'In-House Guest',
         guest_phone: guest ? guest.phone : '',
         check_in_time: s.check_in_time,
         expected_check_out: s.expected_check_out_time,

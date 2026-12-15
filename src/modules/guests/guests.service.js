@@ -1,5 +1,6 @@
 const db = require('../../database/db');
 const auditService = require('../audit/audit.service');
+const notificationsService = require('../notifications/notifications.service');
 const { AppError } = require('../../middleware/errorHandler');
 
 class GuestsService {
@@ -104,6 +105,15 @@ class GuestsService {
       ipAddress,
       userAgent
     });
+
+    // Automatically dispatch Welcome SMS and Email to the newly registered guest
+    try {
+      if (newGuest && (newGuest.phone || newGuest.email)) {
+        notificationsService.sendGuestWelcome(newGuest, currentUser);
+      }
+    } catch (err) {
+      console.warn('[Notification Error: Guest Registration Welcome]', err.message);
+    }
 
     return newGuest;
   }

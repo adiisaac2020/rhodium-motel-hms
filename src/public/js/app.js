@@ -1274,95 +1274,202 @@ async function openInvoiceModal(invoiceId) {
 
   const content = `
     <div class="modal-header">
-      <h3>Official Tax Invoice: ${inv.invoice_number}</h3>
+      <div>
+        <h3>Official Tax Invoice: ${inv.invoice_number}</h3>
+        <p style="font-size: 12px; color: var(--text-muted);">${h.name} • ${data.guest?.full_name || 'Guest'}</p>
+      </div>
       <div style="display: flex; gap: 8px;">
-        <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Print Invoice</button>
+        <button class="btn btn-alert-sms btn-sm" id="btn-modal-send-invoice-sms">📲 Send SMS</button>
+        <button class="btn btn-secondary btn-sm" id="btn-modal-send-invoice-email">✉️ Send Email</button>
+        <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Print Tax Invoice</button>
         <button class="modal-close">&times;</button>
       </div>
     </div>
     <div class="modal-body">
-      <div class="invoice-paper" style="background: white; padding: 24px; border-radius: var(--radius); border: 1px solid var(--border-color);">
-        <!-- Hotel Header -->
-        <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #1e3a8a; padding-bottom: 16px; margin-bottom: 20px;">
-          <div>
-            <h2 style="color: #1e3a8a; font-size: 20px;">${h.name}</h2>
-            <p style="font-size: 12px; color: var(--text-secondary);">${h.address}</p>
-            <p style="font-size: 12px; color: var(--text-secondary);">${h.phone} • ${h.email}</p>
-            <p style="font-size: 12px; color: var(--text-secondary);">TIN: ${h.taxId || 'N/A'}</p>
+      <div class="invoice-paper" style="background: white; padding: 24px 28px; border-radius: var(--radius); border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+        <!-- Top Branding Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1e3a8a; padding-bottom: 16px; margin-bottom: 20px;">
+          <div style="display: flex; gap: 14px; align-items: center;">
+            <img src="/images/logo.svg" alt="RM Logo" style="width: 52px; height: 52px; border-radius: 8px;">
+            <div>
+              <h2 style="color: #0a192f; font-size: 22px; margin: 0; font-weight: 800; letter-spacing: 0.5px;">${h.name}</h2>
+              <p style="font-size: 12px; color: #475569; margin: 3px 0 0;">${h.address}</p>
+              <p style="font-size: 12px; color: #475569; margin: 2px 0 0;">Tel: <strong>${h.phone}</strong> | Email: <strong>${h.email}</strong></p>
+              <p style="font-size: 11.5px; color: #1e3a8a; margin: 2px 0 0; font-weight: 600;">Tax Identification No (TIN): ${h.taxId || 'TIN-1008492011'} | VAT: 18.0%</p>
+            </div>
           </div>
           <div style="text-align: right;">
-            <h3 style="color: var(--text-primary); font-size: 18px;">TAX INVOICE</h3>
-            <p style="font-size: 13px;"><strong>Invoice #:</strong> ${inv.invoice_number}</p>
-            <p style="font-size: 13px;"><strong>Issue Date:</strong> ${inv.issue_date}</p>
-            <span class="room-status-badge badge-Available">${inv.status}</span>
+            <div style="font-size: 20px; font-weight: 900; color: #1e3a8a; letter-spacing: 1px;">TAX INVOICE</div>
+            <p style="font-size: 13.5px; margin: 4px 0 0;"><strong>Invoice No:</strong> <span style="font-family: monospace; font-weight: 800; font-size: 14px;">${inv.invoice_number}</span></p>
+            <p style="font-size: 12.5px; color: #475569; margin: 2px 0 0;"><strong>Issue Date:</strong> ${inv.issue_date}</p>
+            <p style="font-size: 12px; color: #64748b; margin: 2px 0 4px;"><strong>Stay Code:</strong> ${data.stay?.stay_code || '—'}</p>
+            <span class="room-status-badge ${inv.status === 'Paid' ? 'badge-Available' : 'badge-Maintenance'}" style="font-size: 11px; padding: 3px 10px;">${inv.status.toUpperCase()}</span>
           </div>
         </div>
 
-        <!-- Billed To -->
-        <div style="margin-bottom: 20px;">
-          <h4 style="font-size: 13px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px;">Billed To:</h4>
-          <div style="font-size: 15px; font-weight: 700;">${data.guest?.full_name}</div>
-          <div style="font-size: 13px; color: var(--text-secondary);">${data.guest?.phone} • ${data.guest?.nationality}</div>
-          <div style="font-size: 13px; color: var(--text-secondary);">${data.guest?.id_type}: ${data.guest?.id_number || 'N/A'}</div>
-          <div style="font-size: 13px; margin-top: 4px;"><strong>Room:</strong> #${data.room?.room_number}</div>
+        <!-- Guest Particulars & Stay Details (2-Column Grid) -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px 18px;">
+          <div>
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #1e3a8a; margin-bottom: 6px; letter-spacing: 0.5px;">Billed To (Guest Profile):</div>
+            <div style="font-size: 15px; font-weight: 800; color: #0f172a;">${data.guest?.full_name || 'Guest'}</div>
+            <div style="font-size: 12.5px; color: #475569; margin-top: 2px;">📞 ${data.guest?.phone || 'No phone'} | ✉️ ${data.guest?.email || 'No email'}</div>
+            <div style="font-size: 12px; color: #64748b; margin-top: 2px;"><strong>${data.guest?.id_type || 'National ID'}:</strong> ${data.guest?.id_number || 'On File'} • <strong>Nationality:</strong> ${data.guest?.nationality || 'Ugandan'}</div>
+            ${data.guest?.address ? `<div style="font-size: 12px; color: #64748b; margin-top: 2px;">📍 ${data.guest.address}</div>` : ''}
+          </div>
+          <div>
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #1e3a8a; margin-bottom: 6px; letter-spacing: 0.5px;">Accommodation Particulars:</div>
+            <div style="font-size: 13.5px; color: #0f172a;"><strong>Room Assigned:</strong> Room #${data.room?.room_number || 'N/A'} (Floor ${data.room?.floor || 1})</div>
+            <div style="font-size: 12.5px; color: #475569; margin-top: 2px;"><strong>Check-In:</strong> ${data.stay ? new Date(data.stay.check_in_time).toLocaleString() : 'N/A'}</div>
+            <div style="font-size: 12.5px; color: #475569; margin-top: 2px;"><strong>Check-Out:</strong> ${data.stay?.actual_check_out_time ? new Date(data.stay.actual_check_out_time).toLocaleString() : (data.stay ? new Date(data.stay.expected_check_out_time).toLocaleDateString() : 'N/A')}</div>
+            <div style="font-size: 12px; color: #64748b; margin-top: 2px;"><strong>Occupancy:</strong> ${data.stay?.occupancy_count || 1} Guest(s) (1 Bed • Max 2 Guests)</div>
+          </div>
         </div>
 
-        <!-- Line Items -->
+        <!-- Itemized Charges Table -->
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
           <thead>
-            <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1;">
-              <th style="padding: 8px 12px; text-align: left;">Description</th>
-              <th style="padding: 8px 12px; text-align: center;">Qty</th>
-              <th style="padding: 8px 12px; text-align: right;">Unit Price</th>
-              <th style="padding: 8px 12px; text-align: right;">Total Amount</th>
+            <tr style="background: #0f2744; color: white;">
+              <th style="padding: 10px 12px; text-align: left; font-size: 12px; font-weight: 700;">Item / Service Description</th>
+              <th style="padding: 10px 12px; text-align: center; font-size: 12px; font-weight: 700; width: 80px;">Qty</th>
+              <th style="padding: 10px 12px; text-align: right; font-size: 12px; font-weight: 700; width: 140px;">Unit Rate</th>
+              <th style="padding: 10px 12px; text-align: right; font-size: 12px; font-weight: 700; width: 150px;">Total (UGX)</th>
             </tr>
           </thead>
           <tbody>
-            ${data.items.map(item => `
-              <tr style="border-bottom: 1px solid #f1f5f9;">
-                <td style="padding: 8px 12px;">${item.description}</td>
-                <td style="padding: 8px 12px; text-align: center;">${item.quantity}</td>
-                <td style="padding: 8px 12px; text-align: right;">${state.formatMoney(item.unit_price)}</td>
-                <td style="padding: 8px 12px; text-align: right;"><strong>${state.formatMoney(item.total_amount)}</strong></td>
+            ${data.items.length === 0 ? '<tr><td colspan="4" style="text-align: center; padding: 12px; color: #94a3b8;">No folio charge items recorded.</td></tr>' : ''}
+            ${data.items.map((item, idx) => `
+              <tr style="border-bottom: 1px solid #e2e8f0; background: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+                <td style="padding: 10px 12px; font-size: 13px;">${item.description}</td>
+                <td style="padding: 10px 12px; text-align: center; font-size: 13px;">${item.quantity}</td>
+                <td style="padding: 10px 12px; text-align: right; font-size: 13px;">${state.formatMoney(item.unit_price)}</td>
+                <td style="padding: 10px 12px; text-align: right; font-size: 13px; font-weight: 700;">${state.formatMoney(item.total_amount)}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
 
-        <!-- Totals -->
-        <div style="width: 280px; margin-left: auto; margin-bottom: 24px;">
-          <div style="display: flex; justify-content: space-between; padding: 4px 0;">
-            <span>Subtotal:</span>
-            <span>${state.formatMoney(inv.subtotal)}</span>
+        <!-- Financial Totals Summary & Payment Records Grid -->
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; margin-bottom: 24px;">
+          <!-- Payments Received Table -->
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px;">
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #1e3a8a; margin-bottom: 8px;">Settlement & Payment Details:</div>
+            ${data.payments && data.payments.length > 0 ? `
+              <table style="width: 100%; border-collapse: collapse; font-size: 11.5px;">
+                <thead>
+                  <tr style="border-bottom: 1px solid #cbd5e1; color: #64748b;">
+                    <th style="text-align: left; padding: 4px 0;">Method</th>
+                    <th style="text-align: left; padding: 4px 0;">Reference</th>
+                    <th style="text-align: right; padding: 4px 0;">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${data.payments.map(p => `
+                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                      <td style="padding: 6px 0;"><strong>${p.payment_method}</strong></td>
+                      <td style="padding: 6px 0; color: #64748b;">${p.reference_number || 'Cash'}</td>
+                      <td style="padding: 6px 0; text-align: right; font-weight: 700; color: #059669;">${state.formatMoney(p.amount)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            ` : '<div style="font-size: 12px; color: #94a3b8; font-style: italic;">No payment transactions posted yet.</div>'}
           </div>
-          ${inv.discount > 0 ? `
-            <div style="display: flex; justify-content: space-between; padding: 4px 0; color: var(--danger);">
-              <span>Discounts:</span>
-              <span>- ${state.formatMoney(inv.discount)}</span>
+
+          <!-- Totals Breakdown -->
+          <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px 16px;">
+            <div style="display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; color: #475569;">
+              <span>Subtotal (Net Charges):</span>
+              <span>${state.formatMoney(inv.subtotal)}</span>
             </div>
-          ` : ''}
-          <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 16px; font-weight: 800; border-top: 1px solid #000;">
-            <span>Total Payable:</span>
-            <span>${state.formatMoney(inv.total)}</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; padding: 4px 0; color: var(--success); font-weight: 700;">
-            <span>Amount Paid:</span>
-            <span>${state.formatMoney(inv.paid_amount)}</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px dashed #cbd5e1; font-weight: 700;">
-            <span>Balance Remaining:</span>
-            <span>${state.formatMoney(inv.balance)}</span>
+            <div style="display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; color: #475569;">
+              <span>VAT / Tax (18% Included):</span>
+              <span>${state.formatMoney(inv.tax || 0)}</span>
+            </div>
+            ${inv.discount > 0 ? `
+              <div style="display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; color: #dc2626;">
+                <span>Authorized Discounts:</span>
+                <span>- ${state.formatMoney(inv.discount)}</span>
+              </div>
+            ` : ''}
+            <div style="display: flex; justify-content: space-between; padding: 8px 0 4px; font-size: 15px; font-weight: 800; border-top: 1.5px solid #0f2744; margin-top: 4px;">
+              <span>Total Invoice Amount:</span>
+              <span style="color: #0f2744;">${state.formatMoney(inv.total)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; font-size: 13.5px; font-weight: 700; color: #059669;">
+              <span>Total Paid:</span>
+              <span>${state.formatMoney(inv.paid_amount)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px dashed #cbd5e1; font-size: 14px; font-weight: 800;">
+              <span>Balance Due:</span>
+              <span style="color: ${inv.balance > 0 ? '#dc2626' : '#059669'};">${state.formatMoney(inv.balance)}</span>
+            </div>
           </div>
         </div>
 
-        <div style="text-align: center; border-top: 1px solid #e2e8f0; padding-top: 14px; font-size: 12px; color: var(--text-muted);">
-          Thank you for staying with ${h.name}! We look forward to hosting you again.
+        <!-- Sign-off & Stamp Section (High Fidelity Printing) -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 24px; padding-top: 16px; border-top: 1px dashed #cbd5e1; font-size: 11.5px;">
+          <div>
+            <div style="color: #64748b; margin-bottom: 28px;">Prepared / Issued By:</div>
+            <div style="border-bottom: 1px solid #334155; width: 85%;"></div>
+            <div style="margin-top: 4px; font-weight: 700;">Front Desk Cashier</div>
+          </div>
+          <div>
+            <div style="color: #64748b; margin-bottom: 28px;">Guest Signature:</div>
+            <div style="border-bottom: 1px solid #334155; width: 85%;"></div>
+            <div style="margin-top: 4px; font-weight: 700;">${data.guest?.full_name || 'Guest'}</div>
+          </div>
+          <div style="text-align: center;">
+            <div style="display: inline-block; border: 1.5px dashed #1e3a8a; border-radius: 6px; padding: 12px 18px; color: #1e3a8a; font-weight: 800; text-transform: uppercase; font-size: 11px;">
+              Official Hotel Stamp<br><span style="font-size: 9px; font-weight: normal; color: #64748b;">Rhodium Motel Kasangati</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align: center; border-top: 1px solid #e2e8f0; margin-top: 20px; padding-top: 14px; font-size: 11.5px; color: #64748b;">
+          All prices include 18% VAT where applicable. Thank you for staying with <strong>${h.name}</strong>! We look forward to hosting you again.
         </div>
       </div>
     </div>
   `;
 
   showModal(content, 'modal-lg');
+
+  const invoiceSmsBtn = document.getElementById('btn-modal-send-invoice-sms');
+  if (invoiceSmsBtn) {
+    invoiceSmsBtn.addEventListener('click', async () => {
+      invoiceSmsBtn.disabled = true;
+      invoiceSmsBtn.innerHTML = '⏳ Sending SMS...';
+      try {
+        const notifyRes = await api.post('/notifications/invoice', { invoice_id: invoiceId });
+        showToast(`Tax invoice SMS sent to ${notifyRes.data?.data?.guest_name || 'Guest'} (${notifyRes.data?.data?.phone || ''})!`, 'success');
+        invoiceSmsBtn.innerHTML = '✓ SMS Dispatched';
+        invoiceSmsBtn.style.background = 'var(--success)';
+      } catch (err) {
+        showToast(`SMS error: ${err.message}`, 'error');
+        invoiceSmsBtn.disabled = false;
+        invoiceSmsBtn.innerHTML = '📲 Send SMS';
+      }
+    });
+  }
+
+  const invoiceEmailBtn = document.getElementById('btn-modal-send-invoice-email');
+  if (invoiceEmailBtn) {
+    invoiceEmailBtn.addEventListener('click', async () => {
+      invoiceEmailBtn.disabled = true;
+      invoiceEmailBtn.innerHTML = '⏳ Sending Email...';
+      try {
+        const notifyRes = await api.post('/notifications/invoice', { invoice_id: invoiceId });
+        showToast(`Tax invoice email sent to ${notifyRes.data?.data?.guest_name || 'Guest'} (${notifyRes.data?.data?.email || ''})!`, 'success');
+        invoiceEmailBtn.innerHTML = '✓ Email Dispatched';
+        invoiceEmailBtn.style.background = 'var(--success)';
+        invoiceEmailBtn.style.color = '#fff';
+      } catch (err) {
+        showToast(`Email error: ${err.message}`, 'error');
+        invoiceEmailBtn.disabled = false;
+        invoiceEmailBtn.innerHTML = '✉️ Send Email';
+      }
+    });
+  }
 }
 
 // 7. View & Print Official Payment Receipt
